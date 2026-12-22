@@ -1,0 +1,314 @@
+{
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/heads/main/schemas/environments.schema.json",
+  "templateVersion": "5.0.0",
+  "defaults": {
+    "federatedCredential": {
+      "issuer": "https://token.actions.githubusercontent.com",
+      "subjectType": "environment",
+      "audiences": [
+        "api://AzureADTokenExchange"
+      ]
+    },
+    "githubEnvironment": {
+      "protectionRules": {
+        "requiredReviewers": [],
+        "waitTimerMinutes": 0
+      },
+      "secrets": [
+        {
+          "name": "AZURE_CLIENT_ID",
+          "value": "${clientId}"
+        },
+        {
+          "name": "AZURE_SUBSCRIPTION_ID",
+          "value": "${subscriptionId}"
+        },
+        {
+          "name": "AZURE_TENANT_ID",
+          "value": "${tenantId}"
+        }
+      ]
+    }
+  },
+  "environments": [
+    {
+      "displayName": "Platform",
+      "environmentCode": "platform",
+      "description": "Bootstrap environment whose identity runs the platform provisioning pipeline",
+      "pipelines": [
+        {
+          "purpose": "provision",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor",
+                "scope": "subscription"
+              },
+              {
+                "role": "User Access Administrator",
+                "scope": "subscription"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}",
+            "protectionRules": {
+              "deploymentBranchPolicy": {
+                "branches": [
+                  "main"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "displayName": "Platform (plan)",
+      "environmentCode": "platform",
+      "description": "Read-only environment whose identity previews the platform provisioning pipeline",
+      "pipelines": [
+        {
+          "purpose": "plan",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-plan",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-plan"
+            },
+            "roleAssignments": [
+              {
+                "role": "Reader",
+                "scope": "subscription"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-plan"
+          }
+        }
+      ]
+    },
+    {
+      "displayName": "Development",
+      "environmentCode": "dev",
+      "description": "Development environment for the ${displayName} service",
+      "pipelines": [
+        {
+          "purpose": "infra",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              },
+              {
+                "role": "Azure Deployment Stack Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-infra",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              },
+              {
+                "name": "DEPLOYMENT_STACK_NAME",
+                "value": "rgds-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        },
+        {
+          "purpose": "workload",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-workload",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "displayName": "Staging",
+      "environmentCode": "stg",
+      "description": "Staging environment for the ${displayName} service",
+      "pipelines": [
+        {
+          "purpose": "infra",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              },
+              {
+                "role": "Azure Deployment Stack Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-infra",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              },
+              {
+                "name": "DEPLOYMENT_STACK_NAME",
+                "value": "rgds-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        },
+        {
+          "purpose": "workload",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-workload",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "displayName": "Production",
+      "environmentCode": "prd",
+      "description": "Production environment for the ${displayName} service",
+      "pipelines": [
+        {
+          "purpose": "infra",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              },
+              {
+                "role": "Azure Deployment Stack Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-infra",
+            "protectionRules": {
+              "deploymentBranchPolicy": {
+                "branches": [
+                  "main"
+                ]
+              }
+            },
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              },
+              {
+                "name": "DEPLOYMENT_STACK_NAME",
+                "value": "rgds-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        },
+        {
+          "purpose": "workload",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-workload",
+            "protectionRules": {
+              "deploymentBranchPolicy": {
+                "branches": [
+                  "main"
+                ]
+              }
+            },
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

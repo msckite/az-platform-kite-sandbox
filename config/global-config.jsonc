@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.0.0-prev1/schemas/global-config.schema.json",
+  "templateVersion": "2.0.0",
+  "kiteVersion": "8.0.0-prev1",
+  "tenantId": "19d0984a-1ba6-4103-9c8d-a38e9a2bf22a",
+  "uniqueId": "Vo3pa5u8",
+  "serviceShort": "kitesbx",
+  "displayName": "Kite Sandbox",
+  "location": "westeurope",
+  "regionCode": "weu",
+  "sourceControl": {
+    "tool": "github",
+    "owner": "msckite",
+    "repository": "az-platform-kite-sandbox",
+    "branchStrategy": "release"
+  }
+}

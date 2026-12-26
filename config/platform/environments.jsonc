@@ -1,0 +1,194 @@
+{
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.0.0/schemas/environments.schema.json",
+  "templateVersion": "5.0.0",
+  // Applied to every environment that does not set the value itself; a value on an environment always wins.
+  // Credential settings and protection rules are filled in field by field; secrets and variables are merged by name.
+  "defaults": {
+    "federatedCredential": {
+      "issuer": "https://token.actions.githubusercontent.com",
+      "subjectType": "environment",
+      "audiences": [
+        "api://AzureADTokenExchange"
+      ]
+    },
+    "githubEnvironment": {
+      "protectionRules": {
+        "requiredReviewers": [],
+        "waitTimerMinutes": 0
+      },
+      "secrets": [
+        {
+          "name": "AZURE_CLIENT_ID",
+          "value": "${clientId}" // Populated from the clientId of the userAssignedIdentity created for the environment, once it exists
+        },
+        {
+          "name": "AZURE_SUBSCRIPTION_ID",
+          "value": "${subscriptionId}"
+        },
+        {
+          "name": "AZURE_TENANT_ID",
+          "value": "${tenantId}"
+        }
+      ]
+    }
+  },
+  // Phase 3: Entra federated user-assigned identity, Phase 4: GitHub environment (both per-environment).
+  // Each environment deploys into the resource group in resource-groups.jsonc with the same environmentCode. A roleAssignment applies to that resource group
+  // unless it names another environmentCode, which must also match an entry in resource-groups.jsonc.
+  "environments": [
+    {
+      "displayName": "Development",
+      "environmentCode": "dev",
+      "description": "Development environment for the ${displayName} service",
+      "pipelines": [
+        {
+          // Broad rights, including deployment stacks: used by the infra (IaC) pipeline.
+          "purpose": "infra",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              },
+              {
+                "role": "Azure Deployment Stack Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-infra",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              },
+              {
+                "name": "DEPLOYMENT_STACK_NAME",
+                "value": "rgds-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        },
+        {
+          // Narrower rights, no deployment-stack role: developers pushing workload code cannot alter infrastructure through this identity.
+          "purpose": "workload",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-workload",
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "displayName": "Production",
+      "environmentCode": "prd",
+      "description": "Production environment for the ${displayName} service",
+      "pipelines": [
+        {
+          "purpose": "infra",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-infra"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              },
+              {
+                "role": "Azure Deployment Stack Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-infra",
+            "protectionRules": {
+              // Only runs from main may sign in as a production identity
+              "deploymentBranchPolicy": {
+                "branches": [
+                  "main"
+                ]
+              }
+            },
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              },
+              {
+                "name": "DEPLOYMENT_STACK_NAME",
+                "value": "rgds-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        },
+        {
+          "purpose": "workload",
+          "userAssignedIdentity": {
+            "name": "id-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload",
+            "federatedCredential": {
+              "name": "fic-${serviceShort}${uniqueId}-${tool}-${environmentCode}-workload"
+            },
+            "roleAssignments": [
+              {
+                "role": "Contributor"
+              }
+            ]
+          },
+          "githubEnvironment": {
+            "name": "${environmentCode}-workload",
+            "protectionRules": {
+              // Only runs from main may sign in as a production identity
+              "deploymentBranchPolicy": {
+                "branches": [
+                  "main"
+                ]
+              }
+            },
+            "variables": [
+              {
+                "name": "ENV_CODE",
+                "value": "${environmentCode}"
+              },
+              {
+                "name": "RESOURCE_GROUP_NAME",
+                "value": "rg-${serviceShort}${uniqueId}-${environmentCode}-${regionCode}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.0.0/schemas/global-config.schema.json",
+  "templateVersion": "2.0.0",
+  "kiteVersion": "8.0.0", // Kite release the pipelines install, e.g. "1.1.0"; filled in by New-PlatformConfigStructure
+  "tenantId": "19d0984a-1ba6-4103-9c8d-a38e9a2bf22a",
+  "uniqueId": "Uo6t69ms",
+  "serviceShort": "kitesbx",
+  "displayName": "MSCKite™ Sandbox",
+  "location": "westeurope",
+  "regionCode": "weu",
+  "sourceControl": {
+    "tool": "github",
+    "owner": "msckite",
+    "repository": "az-platform-kite-sandbox",
+    "branchStrategy": "github" // Default "github"
+  }
+}

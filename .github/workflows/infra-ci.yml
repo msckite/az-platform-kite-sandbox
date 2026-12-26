@@ -1,0 +1,39 @@
+name: 'Infra CI (dev)'
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'iac/**'
+      - '.github/workflows/infra-*.yml'
+  # Manual run for a branch before a PR exists
+  workflow_dispatch:
+
+concurrency:
+  # Ensure only one CI workflow runs per branch at a time
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    uses: ./.github/workflows/infra-validate.yml
+
+  deploy-dev:
+    name: Deploy (dev)
+    needs: [validate]
+    uses: ./.github/workflows/infra-provision.yml
+    if: |
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: dev-infra
+      what-if: false
+    secrets: inherit

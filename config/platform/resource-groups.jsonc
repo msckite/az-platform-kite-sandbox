@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.0.0/schemas/resource-groups.schema.json",
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.1.0/schemas/resource-groups.schema.json",
   "templateVersion": "5.0.0",
   // Phase 1: Azure resource groups are created first, independently of security groups, environments, identities, and GitHub environments.
   // Every resource group has the "environmentCode" of the environment that deploys into it, unique in this file: every environment has one resource group.

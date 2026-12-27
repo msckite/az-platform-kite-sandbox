@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.0.0/schemas/environments.schema.json",
+  "$schema": "https://raw.githubusercontent.com/msckite/az-platform-kite/refs/tags/v8.1.0/schemas/environments.schema.json",
   "templateVersion": "5.0.0",
   // Applied to every environment that does not set the value itself; a value on an environment always wins.
   // Credential settings and protection rules are filled in field by field; secrets and variables are merged by name.
